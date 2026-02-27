@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PrimionHub — Premium Digital Assets</title>
+  <style>
+    :root{
+      --bg:#070713;
+      --panel:#0b0b1e;
+      --panel2:#0c0c22;
+      --text:#e9e9ff;
+      --muted:#b9b9d6;
+      --line: rgba(255,255,255,.08);
+
+      --p1:#7c3aed;   /* purple */
+      --p2:#22d3ee;   /* cyan */
+      --p3:#ff2bd6;   /* pink */
+      --p4:#3b82f6;   /* blue */
+      --g1: linear-gradient(135deg, var(--p1), var(--p2));
+      --g2: linear-gradient(135deg, var(--p3), var(--p1));
+      --g3: linear-gradient(135deg, var(--p4), var(--p2));
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 70% 20%, rgba(124,58,237,.35), transparent 55%),
+        radial-gradient(900px 500px at 30% 10%, rgba(34,211,238,.28), transparent 55%),
+        radial-gradient(900px 600px at 60% 80%, rgba(255,43,214,.16), transparent 60%),
+        var(--bg);
+      min-height:100vh;
+    }
+
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:20px}
+
+    /* glow utilities */
+    .glow{
+      position:relative;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.02) inset,
+        0 20px 80px rgba(0,0,0,.6);
+    }
+    .glow:before{
+      content:"";
+      position:absolute; inset:-1px;
+      border-radius: inherit;
+      padding:1px;
+      background: linear-gradient(135deg, rgba(124,58,237,.8), rgba(34,211,238,.6), rgba(255,43,214,.5));
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity:.55;
+      pointer-events:none;
+      filter: blur(.2px);
+    }
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px;
+      border:0;
+      color:white;
+      padding:12px 16px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.2px;
+      background: var(--g1);
+      box-shadow:
+        0 10px 30px rgba(124,58,237,.25),
+        0 0 32px rgba(34,211,238,.22);
+      transition: transform .15s ease, filter .15s ease;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); filter: brightness(1.05)}
+    .btn.ghost{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      box-shadow:none;
+      color: var(--text);
+      font-weight:650;
+    }
+    .btn.pink{background: var(--g2)}
+    .btn.blue{background: var(--g3)}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      color: var(--muted);
+      font-weight:650;
+    }
+
+    /* header */
+    header{
+      position:sticky; top:0; z-index:50;
+      padding:12px 0;
+      background: linear-gradient(180deg, rgba(7,7,19,.85), rgba(7,7,19,.35));
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; letter-spacing:.2px;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(124,58,237,1), rgba(34,211,238,1));
+      box-shadow: 0 0 28px rgba(124,58,237,.35);
+      position:relative;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:8px;
+      border-radius:8px;
+      background: rgba(0,0,0,.35);
+      transform: rotate(10deg);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    nav ul{
+      list-style:none; margin:0; padding:0;
+      display:flex; gap:10px; align-items:center;
+    }
+    nav a{
+      padding:10px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      border:1px solid transparent;
+    }
+    nav a:hover{
+      color: var(--text);
+      border-color: rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+    }
+    .nav-actions{display:flex; gap:10px; align-items:center}
+    .cart{
+      width:42px; height:42px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      display:grid; place-items:center;
+      position:relative;
+    }
+    .badge{
+      position:absolute; top:-6px; right:-6px;
+      width:20px; height:20px; border-radius:999px;
+      display:grid; place-items:center;
+      font-size:12px; font-weight:800;
+      background: var(--g2);
+      box-shadow: 0 0 18px rgba(255,43,214,.35);
+    }
+
+    /* layout */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+      margin-top:18px;
+    }
+
+    .hero-left{
+      padding:24px;
+      overflow:hidden;
+      position:relative;
+    }
+    .hero-left .tag{margin-bottom:16px}
+    h1{
+      margin:0 0 10px 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height:1.08;
+      letter-spacing:-.6px;
+    }
+    .accent{
+      background: linear-gradient(90deg, rgba(255,43,214,1), rgba(124,58,237,1), rgba(34,211,238,1));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .subtitle{
+      color: var(--muted);
+      margin: 8px 0 18px 0;
+      font-size: 15.5px;
+      max-width: 52ch;
+    }
+    .hero-cta{display:flex; gap:12px; flex-wrap:wrap}
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-top:18px;
+    }
+    .stat{
+      padding:14px 14px;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+    }
+    .stat .n{
+      font-size:22px; font-weight:900;
+      background: linear-gradient(90deg, rgba(34,211,238,1), rgba(124,58,237,1));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .stat .t{color: var(--muted); font-size:13px; margin-top:4px}
+
+    .hero-right{
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+      min-height: 340px;
+    }
+    .neon-orb{
+      position:absolute; width:320px; height:320px; border-radius:999px;
+      filter: blur(28px);
+      opacity:.6;
+    }
+    .orb1{background: rgba(124,58,237,.9); top:-120px; right:-110px}
+    .orb2{background: rgba(34,211,238,.75); bottom:-140px; left:-120px}
+    .showcase{
+      position:relative;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .stack{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+      margin-top:6px;
+    }
+    .card-mini{
+      padding:14px;
+      border-radius: 18px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      box-shadow: 0 0 40px rgba(124,58,237,.12);
+    }
+    .mini-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .mini-badge{
+      font-size:12px; font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.07);
+      border:1px solid var(--line);
+      color: var(--muted);
+    }
+    .icon{
+      width:44px; height:44px; border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.1);
+      display:grid; place-items:center;
+      font-weight:900;
+      box-shadow: 0 0 30px rgba(34,211,238,.12);
+    }
+    .mini-title{font-weight:900; margin:10px 0 6px}
+    .mini-sub{color: var(--muted); font-size:13px; margin:0}
+    .price{
+      font-weight:900;
+      margin-top:10px;
+      background: linear-gradient(90deg, rgba(255,43,214,1), rgba(34,211,238,1));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+
+    /* sections */
+    .section{
+      margin-top:18px;
+      padding:18px;
+    }
+    .section-head{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .section-head h2{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+
+    /* featured products */
+    .grid-3{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+    }
+    .product{
+      padding:16px;
+      border-radius: 20px;
+      border:1px solid var(--line);
+      background:
+        radial-gradient(500px 220px at 20% 10%, rgba(124,58,237,.22), transparent 60%),
+        radial-gradient(420px 200px at 80% 30%, rgba(34,211,238,.18), transparent 60%),
+        rgba(255,255,255,.02);
+      position:relative;
+      overflow:hidden;
+      box-shadow: 0 0 50px rgba(0,0,0,.6);
+    }
+    .product:after{
+      content:"";
+      position:absolute; inset:auto -60px -60px auto;
+      width:180px; height:180px; border-radius:999px;
+      background: rgba(255,43,214,.18);
+      filter: blur(24px);
+    }
+    .product .top{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .product .name{font-weight:900; margin:12px 0 4px; font-size:16px}
+    .product .desc{margin:0 0 12px; color: var(--muted); font-size:13px}
+    .product .bottom{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .product .money{font-weight:900; font-size:18px}
+    .product .money small{color: var(--muted); font-weight:700; font-size:12px}
+
+    /* shop layout */
+    .shop{
+      display:grid;
+      grid-template-columns: 1.65fr .85fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    .filters{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .chip{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-weight:750;
+      font-size:13px;
+      cursor:pointer;
+    }
+    .chip.active{
+      background: rgba(124,58,237,.18);
+      color: var(--text);
+      box-shadow: 0 0 24px rgba(124,58,237,.18);
+    }
+    .search{
+      width:100%;
+      padding:12px 14px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      outline:none;
+      margin-bottom:12px;
+    }
+    .grid-2{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+    }
+
+    /* cart panel */
+    .cart-panel{
+      padding:16px;
+      position:sticky;
+      top:88px;
+      align-self:start;
+    }
+    .cart-title{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .cart-title h3{margin:0; font-size:16px}
+    .cart-item{
+      display:flex; gap:10px; align-items:center;
+      padding:10px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      margin-top:10px;
+    }
+    .thumb{
+      width:42px; height:42px; border-radius: 14px;
+      border:1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.06);
+      display:grid; place-items:center;
+      font-weight:900;
+    }
+    .ci-name{font-weight:850; font-size:13px; margin:0}
+    .ci-sub{color: var(--muted); font-size:12px; margin:2px 0 0}
+    .ci-price{margin-left:auto; font-weight:900}
+    .totals{
+      border-top:1px solid rgba(255,255,255,.07);
+      margin-top:12px;
+      padding-top:12px;
+      color: var(--muted);
+      font-size:13px;
+    }
+    .totals .row{display:flex; justify-content:space-between; margin:8px 0}
+    .totals .row strong{color: var(--text)}
+    .pay{
+      margin-top:12px;
+      width:100%;
+      padding:13px 14px;
+      border-radius: 16px;
+      font-size:14px;
+    }
+    .pay-icons{
+      display:flex; gap:10px; margin-top:10px; opacity:.9; flex-wrap:wrap
+    }
+    .pay-icons span{
+      font-size:12px;
+      padding:8px 10px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-weight:750;
+    }
+
+    /* footer */
+    footer{
+      margin:18px 0 10px;
+      padding:14px;
+      display:flex; gap:12px; justify-content:space-between; align-items:center;
+      color: var(--muted);
+      flex-wrap:wrap;
+    }
+    .footer-badges{display:flex; gap:10px; flex-wrap:wrap}
+    .footer-badges .pill{font-size:13px}
+
+    /* responsive */
+    @media (max-width: 980px){
+      .hero{grid-template-columns: 1fr}
+      .shop{grid-template-columns: 1fr}
+      .cart-panel{position:relative; top:0}
+      .grid-3{grid-template-columns: 1fr}
+      .grid-2{grid-template-columns: 1fr}
+      nav ul{display:none}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <div class="brand">
+          <div class="logo"></div>
+          <div style="display:flex;flex-direction:column;line-height:1.1">
+            <span style="font-size:16px">Primion<span class="accent">Hub</span></span>
+            <span style="font-size:12px;color:var(--muted);font-weight:700">Premium Digital Marketplace</span>
+          </div>
+        </div>
+
+        <nav>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#shop">Shop</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="cart" title="Cart">
+            🛒
+            <div class="badge">1</div>
+          </div>
+          <button class="btn">Sign In</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="home">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left glow">
+        <div class="tag pill">✨ #1 Premium Digital Marketplace</div>
+        <h1>Premium Digital <span class="accent">Assets</span><br/>for Everyone</h1>
+        <p class="subtitle">
+          Buy authentic software, subscriptions & digital products — instant delivery!
+          (ডেমো টেমপ্লেট: তুমি নিজের মতো কাস্টমাইজ করবে)
+        </p>
+
+        <div class="hero-cta">
+          <button class="btn">▶ Browse Shop</button>
+          <button class="btn ghost">🛒 View Cart</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="n">500+</div>
+            <div class="t">Products Sold</div>
+          </div>
+          <div class="stat">
+            <div class="n">200+</div>
+            <div class="t">Happy Customers</div>
+          </div>
+          <div class="stat">
+            <div class="n">4.9/5</div>
+            <div class="t">★★★★★ Rating</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right glow">
+        <div class="neon-orb orb1"></div>
+        <div class="neon-orb orb2"></div>
+
+        <div class="showcase">
+          <div>
+            <div class="pill">🔥 BEST DEAL</div>
+            <div class="stack">
+              <div class="card-mini">
+                <div class="mini-top">
+                  <div class="icon">C</div>
+                  <div class="mini-badge">-30%</div>
+                </div>
+                <div class="mini-title">Canva Pro</div>
+                <p class="mini-sub">Premium Subscription</p>
+                <div class="price">৳ 499 / month</div>
+              </div>
+
+              <div class="card-mini">
+                <div class="mini-top">
+                  <div class="icon">N</div>
+                  <div class="mini-badge">4K</div>
+                </div>
+                <div class="mini-title">Netflix Premium</div>
+                <p class="mini-sub">Ultra HD Plan</p>
+                <div class="price">৳ 299 / month</div>
+              </div>
+
+              <div class="card-mini" style="grid-column:1 / -1;">
+                <div class="mini-top">
+                  <div class="icon">A</div>
+                  <div class="mini-badge">All Apps</div>
+                </div>
+                <div class="mini-title">Adobe Creative Cloud</div>
+                <p class="mini-sub">Full Access Bundle</p>
+                <div class="price">৳ 799 / month</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span class="pill">🔒 Secure Payment</span>
+            <span class="pill">🕘 24/7 Support</span>
+            <span class="pill">⚡ Instant Delivery</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="section glow" id="products">
+      <div class="section-head">
+        <h2>Featured Products</h2>
+        <a class="pill" href="#shop">View All →</a>
+      </div>
+
+      <div class="grid-3">
+        <div class="product">
+          <div class="top">
+            <div class="icon">C</div>
+            <div class="mini-badge">Premium</div>
+          </div>
+          <div class="name">Canva Pro</div>
+          <p class="desc">Premium Subscription</p>
+          <div class="bottom">
+            <div class="money">৳ 499 <small>/ month</small></div>
+            <button class="btn blue">Buy Now</button>
+          </div>
+        </div>
+
+        <div class="product">
+          <div class="top">
+            <div class="icon">N</div>
+            <div class="mini-badge">4K Ultra</div>
+          </div>
+          <div class="name">Netflix Premium</div>
+          <p class="desc">4K Ultra HD</p>
+          <div class="bottom">
+            <div class="money">৳ 299 <small>/ month</small></div>
+            <button class="btn pink">Buy Now</button>
+          </div>
+        </div>
+
+        <div class="product">
+          <div class="top">
+            <div class="icon">A</div>
+            <div class="mini-badge">All Apps</div>
+          </div>
+          <div class="name">Adobe Creative Cloud</div>
+          <p class="desc">All Apps Access</p>
+          <div class="bottom">
+            <div class="money">৳ 799 <small>/ month</small></div>
+            <button class="btn">Buy Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP + CART -->
+    <section class="section" id="shop">
+      <div class="shop">
+        <div class="glow" style="padding:18px;">
+          <div class="section-head">
+            <h2>All Products</h2>
+            <span class="pill">🛍️ Instant Delivery</span>
+          </div>
+
+          <input class="search" placeholder="Search products..." />
+
+          <div class="filters">
+            <div class="chip active">All</div>
+            <div class="chip">Software</div>
+            <div class="chip">Streaming</div>
+            <div class="chip">Design</div>
+            <div class="chip">Other</div>
+          </div>
+
+          <div class="grid-2">
+            <div class="product">
+              <div class="top">
+                <div class="icon">🪟</div>
+                <div class="mini-badge">Key</div>
+              </div>
+              <div class="name">Windows 11 Pro</div>
+              <p class="desc">Original Key</p>
+              <div class="bottom">
+                <div class="money">৳ 599</div>
+                <button class="btn blue">Buy</button>
+              </div>
+            </div>
+
+            <div class="product">
+              <div class="top">
+                <div class="icon">🤖</div>
+                <div class="mini-badge">AI</div>
+              </div>
+              <div class="name">ChatGPT Plus</div>
+              <p class="desc">OpenAI</p>
+              <div class="bottom">
+                <div class="money">৳ 399 <small>/ month</small></div>
+                <button class="btn">Buy</button>
+              </div>
+            </div>
+
+            <div class="product">
+              <div class="top">
+                <div class="icon">🎵</div>
+                <div class="mini-badge">1 Year</div>
+              </div>
+              <div class="name">Spotify Premium</div>
+              <p class="desc">1 Year Plan</p>
+              <div class="bottom">
+                <div class="money">৳ 199</div>
+                <button class="btn blue">Buy</button>
+              </div>
+            </div>
+
+            <div class="product">
+              <div class="top">
+                <div class="icon">🎨</div>
+                <div class="mini-badge">Pro</div>
+              </div>
+              <div class="name">Figma Pro</div>
+              <p class="desc">Design Tool</p>
+              <div class="bottom">
+                <div class="money">৳ 349</div>
+                <button class="btn pink">Buy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="cart-panel glow">
+          <div class="cart-title">
+            <h3>Shopping Cart</h3>
+            <span class="pill">✕</span>
+          </div>
+
+          <div class="cart-item">
+            <div class="thumb">C</div>
+            <div>
+              <p class="ci-name">Canva Pro</p>
+              <p class="ci-sub">৳ 499</p>
+            </div>
+            <div class="ci-price">৳ 499</div>
+          </div>
+
+          <div class="cart-item">
+            <div class="thumb">N</div>
+            <div>
+              <p class="ci-name">Netflix</p>
+              <p class="ci-sub">৳ 299</p>
+            </div>
+            <div class="ci-price">৳ 299</div>
+          </div>
+
+          <div class="cart-item">
+            <div class="thumb">A</div>
+            <div>
+              <p class="ci-name">Adobe CC</p>
+              <p class="ci-sub">৳ 799</p>
+            </div>
+            <div class="ci-price">৳ 799</div>
+          </div>
+
+          <div class="totals">
+            <div class="row"><span>Subtotal</span><strong>৳ 1,597</strong></div>
+            <div class="row"><span>Discount</span><strong>- ৳ 100</strong></div>
+            <div class="row" style="font-size:15px;">
+              <span>Total</span><strong>৳ 1,497</strong>
+            </div>
+          </div>
+
+          <button class="btn pay">Pay Now</button>
+
+          <div class="pay-icons">
+            <span>VISA</span>
+            <span>MasterCard</span>
+            <span>bKash</span>
+            <span>Nagad</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ABOUT / CONTACT -->
+    <section class="section glow" id="about">
+      <div class="section-head">
+        <h2>About</h2>
+        <span class="pill">✨ Premium UI</span>
+      </div>
+      <p style="color:var(--muted); margin:0; line-height:1.7">
+        এটা একটা ডেমো টেমপ্লেট। তুমি চাইলে এখানে নিজের ব্র্যান্ড, প্রোডাক্ট, নীতিমালা (Refund/Delivery) ইত্যাদি বসাতে পারো।
+      </p>
+    </section>
+
+    <section class="section glow" id="contact">
+      <div class="section-head">
+        <h2>Contact</h2>
+        <span class="pill">📩 Support</span>
+      </div>
+      <p style="color:var(--muted); margin:0 0 12px; line-height:1.7">
+        Email/WhatsApp/Telegram যেটা ব্যবহার করো সেটা বসিয়ে দাও।
+      </p>
+      <button class="btn ghost">Message Us</button>
+    </section>
+
+    <footer class="glow">
+      <div style="display:flex; align-items:center; gap:10px">
+        <div class="logo" style="width:28px;height:28px;border-radius:10px"></div>
+        <div>© 2026 PrimionHub. All rights reserved.</div>
+      </div>
+      <div class="footer-badges">
+        <span class="pill">🔒 Secure Payment</span>
+        <span class="pill">🕘 24/7 Support</span>
+        <span class="pill">⚡ Instant Delivery</span>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
